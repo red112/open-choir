@@ -12,7 +12,6 @@
         "tab_all": "전체 목록",
         "tab_recent": "최근 연습",
         "tab_my": "내가 등록한 곡",
-        "tab_piano": "피아노",
         "search_placeholder": "제목, 가사 검색...",
         "empty_list": "등록된 곡이 없습니다.",
         "login_required": "로그인이 필요한 기능입니다.",
@@ -96,9 +95,6 @@
         "msg_result": "100점 기념! 개발자에게도 에너지를!",
         "toss_btn": "토스/카카오페이로 송금하기 (QR)",
         "toss_guide": "카메라로 QR코드를 스캔해주세요."
-    },
-    "piano": {
-        "rotate_hint": "🎹 화면을 가로로 돌리면 더 편해요"
     },
     "about": {
         "title": "우리가 노래하는 이유",

@@ -12,7 +12,6 @@
         "tab_all": "All Songs",
         "tab_recent": "Recent",
         "tab_my": "My Songs",
-        "tab_piano": "Piano",
         "search_placeholder": "Search title, lyrics...",
         "empty_list": "No songs found.",
         "login_required": "Login required.",
@@ -96,9 +95,6 @@
         "bmc_desc": "Credit Card / PayPal",
         "toss_btn": "Donate via Toss/KakaoPay (KR)",
         "toss_guide": "Scan QR code with your camera."
-    },
-    "piano": {
-        "rotate_hint": "🎹 Rotate to landscape for easier playing"
     },
     "about": {
         "title": "Why We Sing",

@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import CreateSong from './CreateSong';
 import ReadSong from './ReadSong';
 import Game from './Game';
-import Piano from './Piano';
 import Terms from './Terms';
 import Privacy from './Privacy';
 import Guide from './Guide';
@@ -20,7 +19,7 @@ function Home({ user }: { user: User | null }) {
   const [songs, setSongs] = useState<any[]>([]);
   const [recentSongs, setRecentSongs] = useState<any[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'recent' | 'my' | 'piano'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'recent' | 'my'>('all');
 
   // [수정] 정렬 기준: localStorage에서 불러오기 (없으면 'name')
   const [sortBy, setSortBy] = useState<'name' | 'popular'>(() => {
@@ -132,8 +131,7 @@ function Home({ user }: { user: User | null }) {
   return (
     <div className="fixed inset-0 bg-gray-50 flex flex-col items-center overflow-hidden">
 
-      {activeTab !== 'piano' && (
-        <div className="w-full flex flex-col items-center px-4 pt-4 shrink-0">
+      <div className="w-full flex flex-col items-center px-4 pt-4 shrink-0">
           {/* 1. 헤더 */}
           <header className="w-full max-w-2xl flex justify-between items-center mb-2 py-4 px-2 border-b bg-white rounded-xl shadow-sm">
             <h1 className="text-xl font-bold text-indigo-600 flex items-center gap-2 cursor-pointer" onClick={() => window.location.reload()}>
@@ -171,19 +169,16 @@ function Home({ user }: { user: User | null }) {
             {/* 비로그인 시 간단한 안내 문구 없이 깔끔하게 (공간 절약) */}
           </div>
         </div>
-      )}
 
       {/* 3. 탭 메뉴 */}
-      <div className={`w-full max-w-2xl flex border-b border-gray-300 mb-2 shrink-0 ${activeTab === 'piano' ? 'px-0 mt-2' : 'px-4'}`}>
+      <div className="w-full max-w-2xl flex border-b border-gray-300 mb-2 shrink-0 px-4">
         <button onClick={() => setActiveTab('all')} className={`flex-1 py-3 text-center font-bold text-sm transition ${activeTab === 'all' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>{t('app.tab_all')} ({songs.length})</button>
         <button onClick={() => setActiveTab('recent')} className={`flex-1 py-3 text-center font-bold text-sm transition ${activeTab === 'recent' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>{t('app.tab_recent')} ({user ? recentSongs.length : 0})</button>
         <button onClick={() => setActiveTab('my')} className={`flex-1 py-3 text-center font-bold text-sm transition ${activeTab === 'my' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>{t('app.tab_my')}</button>
-        <button onClick={() => setActiveTab('piano')} className={`flex-1 py-3 text-center font-bold text-sm transition ${activeTab === 'piano' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}>🎹 {t('app.tab_piano')}</button>
       </div>
 
       {/* 4. [수정] 검색 및 정렬 (스크롤 영역 밖으로 이동 = 고정됨) */}
-      {activeTab !== 'piano' && (
-        <div className="w-full max-w-2xl flex gap-2 mb-2 px-4 shrink-0">
+      <div className="w-full max-w-2xl flex gap-2 mb-2 px-4 shrink-0">
           <div className="flex-1 relative">
             <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t('app.search_placeholder')} className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-gray-400 absolute left-3 top-2.5"><path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
@@ -198,14 +193,10 @@ function Home({ user }: { user: User | null }) {
             </button>
           )}
         </div>
-      )}
 
       {/* 5. 메인 콘텐츠 (스크롤 영역) */}
-      <div className={`flex-1 min-h-0 relative ${activeTab === 'piano' ? 'w-full' : 'w-full max-w-2xl px-4'}`}>
+      <div className="flex-1 min-h-0 relative w-full max-w-2xl px-4">
 
-        {activeTab === 'piano' ? (
-          <div className="w-full h-full pb-0 bg-black"><Piano /></div>
-        ) : (
           <div className="w-full h-full overflow-y-auto pb-4 scrollbar-hide">
             <div className="space-y-3 pb-10">
               {(activeTab === 'recent' || activeTab === 'my') && !user && <div className="text-center py-10 bg-white rounded-xl border border-dashed"><p className="text-gray-500 mb-2">{t('app.login_required')}</p><button onClick={handleLogin} className="text-sm text-indigo-600 font-bold hover:underline">{t('app.go_login')}</button></div>}
@@ -253,7 +244,6 @@ function Home({ user }: { user: User | null }) {
               })}
             </div>
           </div>
-        )}
       </div>
     </div>
   );

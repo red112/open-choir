@@ -66,7 +66,7 @@ export default function CreateSong() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not found');
-      const songData = { title, lyrics_content: lyrics, difficulty: parseInt(difficulty), youtube_url: youtubeUrl, voice_part: voicePart, description: description, ...(isEditMode ? {} : { created_by: user.id, play_count: 0 }) };
+      const songData = { title, lyrics_content: lyrics, difficulty: parseInt(difficulty), youtube_url: youtubeUrl, voice_part: voicePart, description: description, ...(isEditMode ? {} : { created_by: user.id }) };
 
       let res;
       if (isEditMode) res = await supabase.from('songs').update(songData).eq('song_id', songId).select();

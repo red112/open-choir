@@ -88,14 +88,11 @@ export default function Game() {
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      // 1. 최근 연습 목록 (로그인 유저만)
-      if (user) await supabase.rpc('update_recent_songs', { song_id: songId });
+      // 1. 최근 연습 목록 (로그인 유저만, 서버에서 본인 프로필만 수정)
+      if (user) await supabase.rpc('touch_recent_song', { p_song_id: songId });
 
-      // 2. 전체 플레이 횟수 (일별 통계)
-      await supabase.rpc('increment_play_count');
-
-      // 3. [중요] 노래별 인기 통계 및 평균점수 갱신
-      await supabase.rpc('update_song_stats', { p_song_id: songId, p_score: finalScore });
+      // 2. 플레이 횟수 + 평균 점수 (서버에서 점수 범위 검증 후 한 번에 반영)
+      await supabase.rpc('record_play', { p_song_id: songId, p_score: finalScore });
 
     } catch (err) { console.error('통계 저장 실패:', err); }
   };
@@ -109,10 +106,9 @@ export default function Game() {
 
   const handleSubmitReport = async () => {
     if (!reportText.trim()) return alert('내용을 입력해주세요.');
-    const { count } = await supabase.from('song_issues').select('*', { count: 'exact', head: true }).eq('song_id', songId);
-    if (count !== null && count >= 5) return alert('수정 요청이 너무 많습니다. (최대 5개)');
-    const { error } = await supabase.from('song_issues').insert({ song_id: songId, issue_content: reportText });
-    if (error) alert('등록 실패');
+    // 노래당 5개 제한은 DB 트리거에서 강제합니다.
+    const { error } = await supabase.from('song_issues').insert({ song_id: songId, issue_content: reportText.slice(0, 500) });
+    if (error) alert(error.message.includes('too many') ? '수정 요청이 너무 많습니다. (최대 5개)' : '등록 실패');
     else { alert(t('game.report_sent')); setReportText(''); }
   };
 

@@ -8,7 +8,8 @@ function getYouTubeID(url: string) {
     if (!url) return null;
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
-    return (match && match[2].length === 11) ? match[2] : null;
+    // 유튜브 영상 ID는 영문/숫자/_/- 11자리만 허용 (iframe src에 들어가므로 엄격하게 검사)
+    return (match && /^[A-Za-z0-9_-]{11}$/.test(match[2])) ? match[2] : null;
 }
 
 export default function ReadSong() {
@@ -30,7 +31,7 @@ export default function ReadSong() {
         try {
             const { data, error } = await supabase
                 .from('songs')
-                .select('*, profiles(nickname)')
+                .select('*')
                 .eq('song_id', songId)
                 .single();
 

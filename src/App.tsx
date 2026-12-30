@@ -51,19 +51,26 @@ function Home({ user }: { user: User | null }) {
     if (data && data.role === 'admin') setIsAdmin(true);
   }
 
+  // 수정 요청 개수는 집계 뷰(song_issue_counts)에서 가져옵니다. 요청 내용은 소유자/관리자만 볼 수 있습니다.
+  async function withIssueCounts(list: any[]) {
+    const { data } = await supabase.from('song_issue_counts').select('song_id, issue_count');
+    const counts = new Map((data || []).map((r: any) => [r.song_id, r.issue_count]));
+    return list.map((s) => ({ ...s, issue_count: counts.get(s.song_id) ?? 0 }));
+  }
+
   async function fetchSongs() {
-    const { data, error } = await supabase.from('songs').select('*, song_issues(count)').order('created_at', { ascending: false });
-    if (!error) setSongs(data || []);
+    const { data, error } = await supabase.from('songs').select('*').order('created_at', { ascending: false });
+    if (!error) setSongs(await withIssueCounts(data || []));
   }
 
   async function fetchRecentSongs(userId: string) {
     const { data: profileData, error: profileError } = await supabase.from('profiles').select('recent_songs').eq('id', userId).single();
     if (profileError || !profileData || !profileData.recent_songs) { setRecentSongs([]); return; }
     const songIds = profileData.recent_songs;
-    const { data: songsData, error: songsError } = await supabase.from('songs').select('*, song_issues(count)').in('song_id', songIds);
+    const { data: songsData, error: songsError } = await supabase.from('songs').select('*').in('song_id', songIds);
     if (songsError || !songsData) return;
     const sortedSongs = songIds.map((id: string) => songsData.find((song) => song.song_id === id)).filter(Boolean);
-    setRecentSongs(sortedSongs);
+    setRecentSongs(await withIssueCounts(sortedSongs));
   }
 
   const getDisplaySongs = () => {
@@ -88,7 +95,14 @@ function Home({ user }: { user: User | null }) {
     });
   };
 
-  const handleLogin = async () => { await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } }); };
+  // prompt: 'select_account' → 구글 계정 선택 화면을 항상 띄웁니다. 처음 로그인하는 계정은 Supabase가 자동으로 등록합니다.
+  const handleLogin = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } },
+    });
+    if (error) alert(error.message);
+  };
   const handleLogout = async () => { await supabase.auth.signOut(); window.location.reload(); };
 
   const handleShare = async (e: React.MouseEvent, songId: string, title: string) => {
@@ -101,7 +115,12 @@ function Home({ user }: { user: User | null }) {
   const handleDelete = async (e: React.MouseEvent, songId: string) => {
     e.stopPropagation();
     if (!window.confirm(t('song.delete_confirm'))) return;
-    try { const { error } = await supabase.from('songs').delete().eq('song_id', songId); if (error) throw error; alert(t('song.deleted')); fetchSongs(); } catch (err) { alert(t('song.delete_fail')); }
+    try {
+      // RLS로 권한이 없으면 에러 없이 0건이 지워지므로, 삭제된 행이 있는지 함께 확인합니다.
+      const { data, error } = await supabase.from('songs').delete().eq('song_id', songId).select('song_id');
+      if (error || !data || data.length === 0) throw new Error('delete failed');
+      alert(t('song.deleted')); fetchSongs();
+    } catch (err) { alert(t('song.delete_fail')); }
   };
 
   const handleOpenYoutube = (e: React.MouseEvent, url: string) => { e.stopPropagation(); window.open(url, '_blank', 'noopener,noreferrer'); };
@@ -193,7 +212,7 @@ function Home({ user }: { user: User | null }) {
               {user && displayList.length === 0 && <div className="text-center text-gray-400 py-10 bg-white rounded-xl border border-dashed">{t('app.empty_list')}</div>}
 
               {displayList.map((song) => {
-                const hasIssues = song.song_issues && song.song_issues[0] && song.song_issues[0].count > 0;
+                const hasIssues = (song.issue_count ?? 0) > 0;
                 return (
                   <div key={song.song_id}>
                     <div onClick={() => navigate(`/read/${song.song_id}`)} className="bg-white p-5 rounded-lg shadow-sm hover:shadow-md transition cursor-pointer border border-transparent hover:border-indigo-200 active:bg-gray-50 relative group">

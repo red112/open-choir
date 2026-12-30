@@ -89,10 +89,14 @@ export default function Game() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       // 1. 최근 연습 목록 (로그인 유저만, 서버에서 본인 프로필만 수정)
-      if (user) await supabase.rpc('touch_recent_song', { p_song_id: songId });
+      if (user) {
+        const { error: recentError } = await supabase.rpc('touch_recent_song', { p_song_id: songId });
+        if (recentError) console.error('최근 연습 목록 저장 실패:', recentError);
+      }
 
       // 2. 플레이 횟수 + 평균 점수 (서버에서 점수 범위 검증 후 한 번에 반영)
-      await supabase.rpc('record_play', { p_song_id: songId, p_score: finalScore });
+      const { error: playError } = await supabase.rpc('record_play', { p_song_id: songId, p_score: finalScore });
+      if (playError) console.error('플레이 기록 저장 실패:', playError);
 
     } catch (err) { console.error('통계 저장 실패:', err); }
   };

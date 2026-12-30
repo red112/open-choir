@@ -235,8 +235,9 @@ begin
     raise exception 'invalid score';
   end if;
 
+  -- average_score 컬럼이 double precision 이면 round(double, int) 가 없어 실패하므로 numeric 으로 캐스팅
   update public.songs
-     set average_score = round((average_score * play_count + p_score) / (play_count + 1), 2),
+     set average_score = round(((average_score * play_count + p_score)::numeric) / (play_count + 1), 2),
          play_count    = play_count + 1
    where song_id = p_song_id;
 
@@ -281,6 +282,9 @@ revoke execute on function public.limit_song_issues() from public, anon, authent
 --     select id, nickname from public.profiles;  로 id 확인 후:
 -- update public.profiles set role = 'admin' where id = '여기에-본인-UUID';
 -- ---------------------------------------------------------------------
+
+-- PostgREST가 새 함수를 인식하도록 스키마 캐시 갱신 (404 방지)
+notify pgrst, 'reload schema';
 
 -- ---------------------------------------------------------------------
 -- 11. 정리 (새 코드 배포 후 실행): 예전 함수가 남아 있으면 삭제

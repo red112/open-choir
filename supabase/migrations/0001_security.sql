@@ -11,7 +11,7 @@ create table if not exists public.profiles (
   id           uuid primary key references auth.users(id) on delete cascade,
   role         text not null default 'member' check (role in ('admin', 'member')),
   nickname     text,
-  recent_songs text[] not null default '{}',
+  recent_songs uuid[] not null default '{}',
   created_at   timestamptz not null default now()
 );
 
@@ -44,7 +44,7 @@ alter table public.songs add column if not exists youtube_url   text;
 alter table public.songs add column if not exists play_count    int not null default 0;
 alter table public.songs add column if not exists average_score numeric not null default 0;
 alter table public.profiles add column if not exists nickname   text;
-alter table public.profiles add column if not exists recent_songs text[] not null default '{}';
+alter table public.profiles add column if not exists recent_songs uuid[] not null default '{}';
 
 -- ---------------------------------------------------------------------
 -- 2. 신규 가입 시 profiles 행 자동 생성 + 기존 사용자 백필
@@ -259,10 +259,11 @@ begin
   end if;
 
   -- 최근 연습 목록: 맨 앞에 추가, 중복 제거, 최대 10개
+  -- recent_songs 는 uuid[] 이므로 text 로 바꾸지 말고 uuid 끼리 비교
   update public.profiles p
      set recent_songs = (
-       array[p_song_id::text] ||
-       coalesce(array(select x from unnest(p.recent_songs) as x where x <> p_song_id::text), '{}')
+       array[p_song_id] ||
+       coalesce(array(select x from unnest(p.recent_songs) as x where x <> p_song_id), '{}'::uuid[])
      )[1:10]
    where p.id = (select auth.uid());
 end;
